@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+barista jdk add temurin8 /opt/temurin-8 --default
+barista jdk add temurin25 /opt/temurin-25 --default
+barista node add /opt/node-24
+barista node add /opt/node-26 --default

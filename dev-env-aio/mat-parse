@@ -1,0 +1,4 @@
+#!/bin/sh
+export JAVA_HOME=/opt/temurin-25
+export PATH="$JAVA_HOME/bin:$PATH"
+exec /opt/eclipse-mat/ParseHeapDump.sh "$@"
