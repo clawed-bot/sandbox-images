@@ -19,7 +19,7 @@ jobs:
     outputs:
       matrix: ${{ steps.images.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Discover images
         id: images
@@ -61,7 +61,7 @@ jobs:
       group: publish-${{ github.repository_owner }}-${{ inputs.prefix }}${{ matrix.image }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Resolve image name
         id: image
