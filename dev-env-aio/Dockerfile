@@ -10,6 +10,10 @@ ARG TARGETARCH
 RUN --mount=type=cache,id=downloads-apt-cache-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=downloads-apt-lists-${TARGETARCH},target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
+    && sed -i \
+        -e 's|https\?://deb.debian.org|https://mirrors.aliyun.com|g' \
+        -e 's|https\?://security.debian.org|https://mirrors.aliyun.com|g' \
+        /etc/apt/sources.list.d/debian.sources \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache \
     && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -118,6 +122,10 @@ ARG TARGETARCH
 RUN --mount=type=cache,id=runtime-apt-cache-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=runtime-apt-lists-${TARGETARCH},target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
+    && sed -i \
+        -e 's|https\?://deb.debian.org|https://mirrors.aliyun.com|g' \
+        -e 's|https\?://security.debian.org|https://mirrors.aliyun.com|g' \
+        /etc/apt/sources.list.d/debian.sources \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache \
     && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -132,6 +140,7 @@ RUN --mount=type=cache,id=runtime-apt-cache-${TARGETARCH},target=/var/cache/apt,
         fontconfig \
         fzf \
         git \
+        git-lfs \
         htop \
         iproute2 \
         jq \
@@ -154,19 +163,19 @@ RUN --mount=type=cache,id=runtime-apt-cache-${TARGETARCH},target=/var/cache/apt,
         vim \
         wget \
         xz-utils \
-        zip
+        zip \
+    && git lfs install --system
 
-COPY --from=uv /uv /uvx /usr/local/bin/
-COPY --from=node24 /usr/local/ /opt/node-24/
-COPY --from=node26 /usr/local/ /opt/node-26/
-COPY --from=temurin8 /opt/java/openjdk/ /opt/temurin-8/
-COPY --from=temurin25 /opt/java/openjdk/ /opt/temurin-25/
-COPY --from=mysql /usr/bin/mysql /opt/mysql-client/bin/mysql
-COPY --from=tools /out/muxcat /usr/local/bin/muxcat
-COPY --from=tools /out/barista /usr/local/bin/barista
 COPY --from=mat /out/eclipse-mat /opt/eclipse-mat
 COPY --from=maven /out/maven /opt/maven
 COPY --from=gradle /out/gradle /opt/gradle
+COPY --from=mysql /usr/bin/mysql /opt/mysql-client/bin/mysql
+COPY --from=temurin8 /opt/java/openjdk/ /opt/temurin-8/
+COPY --from=temurin25 /opt/java/openjdk/ /opt/temurin-25/
+COPY --from=node24 /usr/local/ /opt/node-24/
+COPY --from=node26 /usr/local/ /opt/node-26/
+COPY --from=uv /uv /uvx /usr/local/bin/
+COPY --from=tools /out/muxcat /out/barista /usr/local/bin/
 
 RUN set -eu; \
     for version in 24 26; do \
@@ -199,6 +208,8 @@ RUN set -eu; \
     /opt/temurin-8/bin/java -version; \
     mvn --version; \
     gradle --version; \
+    git lfs version; \
+    git config --system --get filter.lfs.process; \
     ffmpeg -version; \
     ffprobe -version; \
     mysql --version; \
