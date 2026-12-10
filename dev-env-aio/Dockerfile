@@ -10,10 +10,6 @@ ARG TARGETARCH
 RUN --mount=type=cache,id=downloads-apt-cache-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=downloads-apt-lists-${TARGETARCH},target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
-    && sed -i \
-        -e 's|https\?://deb.debian.org|https://mirrors.aliyun.com|g' \
-        -e 's|https\?://security.debian.org|https://mirrors.aliyun.com|g' \
-        /etc/apt/sources.list.d/debian.sources \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache \
     && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -122,10 +118,6 @@ ARG TARGETARCH
 RUN --mount=type=cache,id=runtime-apt-cache-${TARGETARCH},target=/var/cache/apt,sharing=locked \
     --mount=type=cache,id=runtime-apt-lists-${TARGETARCH},target=/var/lib/apt,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean \
-    && sed -i \
-        -e 's|https\?://deb.debian.org|https://mirrors.aliyun.com|g' \
-        -e 's|https\?://security.debian.org|https://mirrors.aliyun.com|g' \
-        /etc/apt/sources.list.d/debian.sources \
     && echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache \
     && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
